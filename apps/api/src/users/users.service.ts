@@ -8,10 +8,18 @@ export class UsersService {
     constructor(@InjectModel(User.name) private model: Model<UserDocument>){}
 
     async findByEmail(email:string){
-        return await this.model.findOne({email});
+        const normalizedEmail = email.trim().toLowerCase();
+        const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return await this.model.findOne({
+            email: { $regex: `^${escapedEmail}$`, $options: 'i' },
+        });
     }
 
     async createUser(name:string,password:string,email:string){
-        return await this.model.create({name,email,password});
+        return await this.model.create({
+            name,
+            email: email.trim().toLowerCase(),
+            password,
+        });
     }
 }

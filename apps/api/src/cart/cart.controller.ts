@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { AddCartItemDto } from './dto/add-cart-item.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -8,7 +8,7 @@ import type { Request } from 'express';
 @Controller('cart')
 @UseGuards(JwtAuthGuard)
 export class CartController {
-    constructor(private readonly cartService: CartService) {}
+    constructor(private readonly cartService: CartService) { }
 
     @Post()
     addToCart(
@@ -34,5 +34,10 @@ export class CartController {
             menuItemId,
             dto.quantity,
         );
+    }
+
+    @Delete('/')
+    clearCart(@Req() req: Request & { user: { sub: string } }) {
+        return this.cartService.clearCart(req.user.sub);
     }
 }

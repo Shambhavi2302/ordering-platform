@@ -9,12 +9,15 @@ import { createHash } from 'crypto';
 import { Menu, MenuDocument } from '../menu/menu.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { Order, OrderDocument } from './orders.schema';
+import { Cart, CartDocument } from '../cart/cart.schema';
+import { CartService } from '../cart/cart.service';
 
 @Injectable()
 export class OrdersService {
     constructor(
         @InjectModel(Order.name) private readonly orderModel: Model<OrderDocument>,
         @InjectModel(Menu.name) private readonly menuModel: Model<MenuDocument>,
+        private cartService:CartService
     ) { }
 
     async createOrder(
@@ -29,7 +32,9 @@ export class OrdersService {
 
         const existingOrder = await this.orderModel.findOne(orderKey).exec();
         if (existingOrder) {
-            return this.getMatchingOrder(existingOrder, requestHash);
+            const matchingOrder = this.getMatchingOrder(existingOrder, requestHash);
+            await this.cartService.clearCart(customerId.toString());
+            return matchingOrder;
         }
 
         if (createOrderDto.items.some(({ menuItemId }) => !Types.ObjectId.isValid(menuItemId))) {
@@ -58,16 +63,24 @@ export class OrdersService {
                 quantity,
             };
         });
+        const totalPrice = Number(
+            items
+                .reduce((total, item) => total + item.unitPrice * item.quantity, 0)
+                .toFixed(2),
+        );
 
         try {
-            return await this.orderModel.create({
+            const createdOrder = await this.orderModel.create({
                 customerId,
                 idempotencyKey,
                 requestHash,
                 items,
+                totalPrice,
                 orderType: createOrderDto.orderType,
                 specialInstructions: createOrderDto.specialInstructions,
             });
+            await this.cartService.clearCart(customerId.toString());
+            return createdOrder;
         } catch (error) {
             if (!isDuplicateKeyError(error)) {
                 throw error;
@@ -80,6 +93,7 @@ export class OrdersService {
                 throw error;
             }
 
+            await this.cartService.clearCart(customerId.toString());
             return this.getMatchingOrder(orderCreatedByConcurrentRequest, requestHash);
         }
     }

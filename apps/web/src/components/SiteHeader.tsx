@@ -5,7 +5,11 @@ import { ShoppingCart } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { getCart } from "../api/cartApi";
 
-export default function SiteHeader() {
+interface SiteHeaderProps {
+  onOpenCart: () => void;
+}
+
+export default function SiteHeader({ onOpenCart }: SiteHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, status, signOut } = useAuth();
@@ -103,21 +107,36 @@ export default function SiteHeader() {
           >
             Our story
           </Link>
-          <Link
-            to="/cart"
-            className="relative inline-flex p-2"
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className="relative inline-flex items-center justify-center !border-0 !bg-transparent !p-0 !shadow-none !outline-none cursor-pointer"
             aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
           >
             <ShoppingCart size={20} />
 
             {status === "authenticated" && cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+              <span className="absolute -top-1 -right-1 flex h-3 min-w-3 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
                 {cartCount}
               </span>
             )}
-          </Link>
+          </button>
           <Link className="no-underline focus-visible:outline-none text-black" to='/dashboard'><h5>{user?.role === 'ADMIN' ? 'Admin Dashboard' : ''}</h5></Link>
         </nav>
+
+        <button
+          type="button"
+          onClick={onOpenCart}
+          className="relative ml-auto mr-[10px] inline-flex border-0 bg-transparent p-2 text-ink sm:hidden"
+          aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
+        >
+          <ShoppingCart size={20} />
+          {status === "authenticated" && cartCount > 0 && (
+            <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+              {cartCount}
+            </span>
+          )}
+        </button>
 
         {status === "authenticated" && user ? (
           <div className="relative ml-auto" ref={accountMenuRef}>

@@ -7,11 +7,13 @@ import { Menu } from '../menu/menu.schema';
 import { CreateOrderDto, OrderType } from './dto/create-order.dto';
 import { Order } from './orders.schema';
 import { OrdersService } from './orders.service';
+import { CartService } from '../cart/cart.service';
 
 describe('OrdersService', () => {
   let service: OrdersService;
   let orderModel: { findOne: jest.Mock; create: jest.Mock };
   let menuModel: { find: jest.Mock };
+  let cartService: { clearCart: jest.Mock };
 
   const customerId = new Types.ObjectId();
   const menuItemId = new Types.ObjectId();
@@ -29,6 +31,7 @@ describe('OrdersService', () => {
   beforeEach(async () => {
     orderModel = { findOne: jest.fn(), create: jest.fn() };
     menuModel = { find: jest.fn() };
+    cartService = { clearCart: jest.fn() };
     orderModel.findOne.mockReturnValue({
       exec: jest.fn().mockResolvedValue(null),
     });
@@ -42,6 +45,7 @@ describe('OrdersService', () => {
         OrdersService,
         { provide: getModelToken(Order.name), useValue: orderModel },
         { provide: getModelToken(Menu.name), useValue: menuModel },
+        { provide: CartService, useValue: cartService },
       ],
     }).compile();
 
@@ -59,6 +63,7 @@ describe('OrdersService', () => {
           unitPrice: 12.5,
           quantity: 2,
         }],
+        totalPrice: 25,
         orderType: OrderType.PICKUP,
       }),
     );

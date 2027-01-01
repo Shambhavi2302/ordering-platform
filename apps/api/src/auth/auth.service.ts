@@ -12,6 +12,7 @@ export class AuthService {
     constructor(private userService: UsersService, private jwtService: JwtService, private configService: ConfigService, private refreshSessionService: RefreshSessionService) { }
 
     async registerUser(name: string, email: string, password: string) {
+        email = email.trim().toLowerCase();
         const isUserExisting = await this.userService.findByEmail(email);
 
         if (isUserExisting) {
@@ -48,6 +49,7 @@ export class AuthService {
     }
 
     async loginUser(email: string, password: string) {
+        email = email.trim().toLowerCase();
         const user = await this.userService.findByEmail(email);
 
         if (!user) {

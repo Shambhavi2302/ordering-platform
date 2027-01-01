@@ -74,6 +74,15 @@ export class CartService {
         return cart ?? { userId: userObjectId, items: [] };
     }
 
+    async clearCart(userId:string){
+        const userObjectId=this.toObjectId(userId,'user');
+        return this.cartModel.findOneAndUpdate(
+            { userId: userObjectId },
+            { $set: { items: [] } },
+            { new: true },
+        ).exec();
+    }
+
     private toObjectId(value: string, label: string): Types.ObjectId {
         if (!Types.ObjectId.isValid(value)) {
             throw new BadRequestException(`Invalid ${label} id`);

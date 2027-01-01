@@ -35,6 +35,9 @@ export class Order {
     @Prop({ required: true, type: [OrderItemSchema] })
     items: OrderItem[];
 
+    @Prop({ required: true, min: 0 })
+    totalPrice: number;
+
     @Prop({ required: true, type: String, enum: Object.values(OrderType) })
     orderType: OrderType;
 
